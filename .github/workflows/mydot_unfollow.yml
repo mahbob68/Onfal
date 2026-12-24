@@ -1,0 +1,53 @@
+name: MyDot Unfollow All Bot
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'   # اجرای خودکار هر ۴ ساعت یک بار (مداوم تا صفر شدن)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mydot-unfollow-all
+  cancel-in-progress: false
+
+jobs:
+  run-unfollow-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run MyDot Unfollow Bot
+        env:
+          MYDOT_USER: ${{ secrets.MYDOT_USER }}
+          MYDOT_PASS: ${{ secrets.MYDOT_PASS }}
+          MAX_RUN_MINUTES: "225"
+          PAGE_SIZE: "20"
+          REQUEST_TIMEOUT: "60"
+          MIN_DELAY: "5.0"
+          MAX_DELAY: "12.0"
+          BREAK_EVERY_MIN: "12"
+          BREAK_EVERY_MAX: "18"
+          BREAK_DURATION_MIN: "25"
+          BREAK_DURATION_MAX: "60"
+        run: python an.py
+
+      - name: Save Unfollow History
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in unfollowed_all.txt unfollow_failed.txt; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+          git diff --staged --quiet || (git commit -m "Update unfollow history" && git pull --rebase && git push)
