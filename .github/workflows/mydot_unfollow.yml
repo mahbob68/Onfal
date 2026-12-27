@@ -2,7 +2,7 @@ name: MyDot Unfollow All Bot
 
 on:
   schedule:
-    - cron: '0 */4 * * *'   # اجرای خودکار هر ۴ ساعت یک بار (مداوم تا صفر شدن)
+    - cron: '0 */1 * * *'   # اجرای خودکار هر ۴ ساعت یک بار (مداوم تا صفر شدن)
   workflow_dispatch:
 
 permissions:
